@@ -25,63 +25,6 @@ const _amv = new THREE.Vector3();
             blocker.classList.remove('hidden');
         });
     });
-    function drawPreview(canvasId, worldType) {
-        const c = document.getElementById(canvasId);
-        if (!c) return;
-        const ctx = c.getContext('2d');
-        const W = c.width, H = c.height;
-        const img = ctx.createImageData(W, H);
-        const d = img.data;
-        function noise(x, y) {
-            let h = (x * 374761393 + y * 668265263) | 0;
-            h = ((h ^ (h >> 13)) * 1274126177) | 0;
-            return ((h ^ (h >> 16)) >>> 0) / 4294967296;
-        }
-        function smooth(x, y) {
-            const ix = Math.floor(x), iy = Math.floor(y);
-            const fx = x - ix, fy = y - iy;
-            const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-            const a = noise(ix, iy), b = noise(ix + 1, iy), c2 = noise(ix, iy + 1), dd = noise(ix + 1, iy + 1);
-            return a * (1 - sx) * (1 - sy) + b * sx * (1 - sy) + c2 * (1 - sx) * sy + dd * sx * sy;
-        }
-        for (let py = 0; py < H; py++) {
-            for (let px = 0; px < W; px++) {
-                const nx = px / W, ny = py / H;
-                let h1 = smooth(nx * 4 + 0.5, ny * 4 + 0.5);
-                let h2 = smooth(nx * 8 + 3, ny * 8 + 3);
-                let h = h1 * 0.65 + h2 * 0.35;
-                if (worldType === 2) {
-                    const dx2 = nx - 0.5, dy2 = ny - 0.5;
-                    const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-                    h = h * 0.4 + (1 - dist * 1.2) * 0.6;
-                    h = Math.max(0, Math.min(1, h));
-                }
-                const horizon = 0.38 + ny * 0.2;
-                let r, g, b;
-                if (h < 0.28) { r = 48; g = 112; b = 192; }
-                else if (h < 0.34) { r = 219; g = 198; b = 123; }
-                else if (h < 0.55) { r = 74; g = 170; b = 58; }
-                else if (h < 0.7) { r = 60; g = 130; b = 40; }
-                else if (h < 0.85) { r = 128; g = 128; b = 128; }
-                else { r = 232; g = 232; b = 240; }
-                const shade = 0.55 + 0.45 * Math.min(1, Math.max(0, (h - 0.28) / 0.6));
-                r = Math.round(r * shade); g = Math.round(g * shade); b = Math.round(b * shade);
-                const skyT = ny * 0.3;
-                if (ny < horizon) {
-                    r = Math.round(r * (1 - skyT) + 30 * skyT);
-                    g = Math.round(g * (1 - skyT) + 50 * skyT);
-                    b = Math.round(b * (1 - skyT) + 80 * skyT);
-                }
-                const i = (py * W + px) * 4;
-                d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
-            }
-        }
-        ctx.putImageData(img, 0, 0);
-        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-        ctx.fillRect(0, 0, W, H * 0.15);
-    }
-    drawPreview('preview-python', 1);
-    drawPreview('preview-arcade', 2);
 })();
 
 // ==================== CABIN MAP MARKERS ====================
