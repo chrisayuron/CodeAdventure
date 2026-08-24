@@ -3,7 +3,7 @@ import { World, getSurfaceHeight, getBiome, CHUNK_HEIGHT, hash } from './world.j
 import { Player, PL_EYE } from './player.js';
 import { Input, doRaycast, initUI, getInventory, getSelSlot, updateBreak } from './ui.js';
 import { initTools3D, updateTools3D, setInputRef } from './tools3d.js';
-import { getActiveCabins, getActiveDemoHouses, buildAllCabins, getCabinDialogues, buildDemoHouses } from './cabin.js';
+import { getActiveCabins, getActiveDemoHouses, buildAllCabins, buildDemoHouses } from './cabin.js';
 import { createNPC, initDialogueUI, onInteract, isPlayerNearNPC, showDialogue } from './npc.js';
 import { spawnMobs, updateMobs, getMobCount } from './mobs.js';
 import { initWeather, updateWeather, getWeatherLightModifier, getWeatherFogModifier, getWeatherName } from './weather.js';
@@ -729,6 +729,7 @@ world.getChunk(0, 0).build();
 
 // ==================== CABIN & NPC ====================
 const activeWorld = window.__selectedWorld || 1;
+window.__activeWorld = activeWorld;
 const CABINS = getActiveCabins(activeWorld);
 const activeDemoHouses = getActiveDemoHouses(activeWorld);
 cabinBlockPositions = [];
@@ -741,7 +742,7 @@ for (const cabin of CABINS) {
         world.genChunk(Math.floor(cabin.x / 16), Math.floor(cabin.z / 16));
     }
 }
-const cabinPositions = buildAllCabins(world);
+const cabinPositions = buildAllCabins(world, CABINS);
 for (let i = 0; i < CABINS.length; i++) {
     const cabin = CABINS[i];
     const cx = Math.floor(cabin.x / 16);

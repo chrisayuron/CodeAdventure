@@ -38,6 +38,9 @@ function initMaterials() {
     M.goldLight = new THREE.MeshLambertMaterial({ color: 0xF0C848, fog: false });
     M.goldTip = new THREE.MeshLambertMaterial({ color: 0xF8D868, fog: false });
     M.goldHighlight = new THREE.MeshLambertMaterial({ color: 0xFFF0A0, fog: false });
+    M.skinMain = new THREE.MeshLambertMaterial({ color: 0xD8A06D, fog: false });
+    M.skinDark = new THREE.MeshLambertMaterial({ color: 0xC08850, fog: false });
+    M.skinKnuckle = new THREE.MeshLambertMaterial({ color: 0xBF7A45, fog: false });
 }
 
 function createHandle(length, topR, botR) {
@@ -604,6 +607,54 @@ function createBucket(water) {
     return g;
 }
 
+function createFist() {
+    const g = new THREE.Group();
+    const seg = 8;
+
+    const wrist = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, 0.06, 0.055),
+        M.skinMain
+    );
+    wrist.position.y = -0.055;
+    g.add(wrist);
+
+    const palm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.065, 0.05, 0.06),
+        M.skinMain
+    );
+    palm.position.y = -0.02;
+    g.add(palm);
+
+    const fingers = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+        const finger = new THREE.Mesh(
+            new THREE.BoxGeometry(0.014, 0.035, 0.045),
+            M.skinMain
+        );
+        finger.position.set(-0.021 + i * 0.014, 0, 0);
+        fingers.add(finger);
+
+        const knuckle = new THREE.Mesh(
+            new THREE.BoxGeometry(0.016, 0.012, 0.048),
+            M.skinKnuckle
+        );
+        knuckle.position.set(-0.021 + i * 0.014, 0.012, 0);
+        fingers.add(knuckle);
+    }
+    fingers.position.set(0.003, 0.008, -0.005);
+    g.add(fingers);
+
+    const thumb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.018, 0.03, 0.025),
+        M.skinMain
+    );
+    thumb.position.set(-0.04, -0.005, -0.015);
+    thumb.rotation.z = 0.5;
+    g.add(thumb);
+
+    return g;
+}
+
 export function initTools3D(scene, camera) {
     initMaterials();
     for (const k in iconCache) delete iconCache[k];
@@ -612,6 +663,7 @@ export function initTools3D(scene, camera) {
     handGroup.renderOrder = 999;
     handGroup.visible = false;
 
+    toolMeshes[TOOL.HAND] = createFist();
     toolMeshes[TOOL.SHOVEL] = createShovel();
     toolMeshes[TOOL.PICKAXE] = createPickaxe();
     toolMeshes[TOOL.AXE] = createAxe();
@@ -670,12 +722,13 @@ export function updateTools3D(dt, inventory, selSlot) {
 
     idleTime += dt;
 
-    let offsetX = 0.10;
-    let offsetY = -0.04;
-    let offsetZ = -0.12;
-    let rotX = -0.3;
-    let rotZ = 0.15;
-    let toolScale = 0.35;
+    const isHand = currentType === TOOL.HAND;
+    let offsetX = isHand ? 0.08 : 0.10;
+    let offsetY = isHand ? -0.06 : -0.04;
+    let offsetZ = isHand ? -0.10 : -0.12;
+    let rotX = isHand ? -0.2 : -0.3;
+    let rotZ = isHand ? 0.0 : 0.15;
+    let toolScale = isHand ? 0.40 : 0.35;
 
     const isMoving = (Input.keys.KeyW || Input.keys.KeyS || Input.keys.KeyA || Input.keys.KeyD);
 
@@ -690,13 +743,19 @@ export function updateTools3D(dt, inventory, selSlot) {
     }
 
     if (swingTime > 0) {
-        swingTime -= dt * SWING_SPEED;
+        swingTime -= dt * (isHand ? 14 : SWING_SPEED);
         if (swingTime < 0) swingTime = 0;
         const t = 1 - swingTime;
-        const swing = Math.sin(t * Math.PI) * 0.35;
-        rotZ -= swing;
-        offsetY -= Math.sin(t * Math.PI) * 0.03;
-        offsetZ += Math.sin(t * Math.PI) * 0.015;
+        if (isHand) {
+            const punch = Math.sin(t * Math.PI) * 0.12;
+            offsetZ -= punch;
+            offsetY -= Math.sin(t * Math.PI) * 0.02;
+        } else {
+            const swing = Math.sin(t * Math.PI) * 0.35;
+            rotZ -= swing;
+            offsetY -= Math.sin(t * Math.PI) * 0.03;
+            offsetZ += Math.sin(t * Math.PI) * 0.015;
+        }
     }
 
     swapTime += dt * SWAP_SPEED * swapDir;
@@ -1135,12 +1194,54 @@ function drawBucketIcon(ctx, water) {
     ctx.restore();
 }
 
+function drawHandIcon(ctx) {
+    const skin = '#D8A06D';
+    const skinDark = '#C08850';
+    const knuckle = '#BF7A45';
+
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.roundRect(44, 55, 40, 50, 6);
+    ctx.fill();
+
+    ctx.fillStyle = skinDark;
+    ctx.beginPath();
+    ctx.roundRect(42, 95, 44, 18, 4);
+    ctx.fill();
+
+    for (let i = 0; i < 4; i++) {
+        const x = 48 + i * 8;
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.roundRect(x, 35, 7, 25, 3);
+        ctx.fill();
+
+        ctx.fillStyle = knuckle;
+        ctx.beginPath();
+        ctx.roundRect(x - 1, 33, 9, 7, 2);
+        ctx.fill();
+    }
+
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.roundRect(36, 60, 10, 18, 4);
+    ctx.fill();
+
+    ctx.strokeStyle = knuckle;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(48, 42);
+    ctx.lineTo(76, 42);
+    ctx.stroke();
+}
+
 function renderToolIcon(toolType) {
     const td = TOOL_DATA[toolType];
     if (!td) return null;
     const { canvas, ctx } = createIconCanvas();
     ctx.clearRect(0, 0, 128, 128);
     switch (td.toolType) {
+        case 'hand': drawHandIcon(ctx); break;
         case 'shovel': drawShovelIcon(ctx); break;
         case 'pickaxe': drawPickaxeIcon(ctx); break;
         case 'axe': drawAxeIcon(ctx); break;

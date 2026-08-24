@@ -8,6 +8,7 @@ export const BLOCK = {
 };
 
 export const TOOL = {
+    HAND: 99,
     SHOVEL: 100, PICKAXE: 101, AXE: 102, RAKE: 103,
     BUCKET: 130, BUCKET_WATER: 131
 };
@@ -46,6 +47,7 @@ export const BLOCK_DATA = {
 };
 
 export const TOOL_DATA = {
+    [TOOL.HAND]:      { name:'Mano',   toolType:'hand',   durability:Infinity, color:0xD8A06D },
     [TOOL.SHOVEL]:  { name:'Pala',  toolType:'shovel',  durability:250, color:0xA8B0B8 },
     [TOOL.PICKAXE]: { name:'Pico',  toolType:'pickaxe', durability:250, color:0xA8B0B8 },
     [TOOL.AXE]:     { name:'Hacha', toolType:'axe',     durability:250, color:0xA8B0B8 },

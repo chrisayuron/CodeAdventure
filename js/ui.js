@@ -122,6 +122,7 @@ export function initUI(world, player, camera, scene, renderer) {
     let inventory = [];
     _inventory = inventory;
     _selSlotRef = inp;
+    inventory.push({ kind:'tool', type: TOOL.HAND, durability: Infinity });
     inventory.push({ kind:'tool', type: TOOL.SHOVEL, durability: TOOL_DATA[TOOL.SHOVEL].durability });
     inventory.push({ kind:'tool', type: TOOL.PICKAXE, durability: TOOL_DATA[TOOL.PICKAXE].durability });
     inventory.push({ kind:'tool', type: TOOL.AXE, durability: TOOL_DATA[TOOL.AXE].durability });
@@ -343,6 +344,7 @@ export function initUI(world, player, camera, scene, renderer) {
         if (slot && slot.kind === 'tool') {
             const td = TOOL_DATA[slot.type];
             if (td && td.toolType === reqTool) return baseHits;
+            if (td && td.toolType === 'hand') return baseHits * 3;
         }
         return baseHits * 2;
     }

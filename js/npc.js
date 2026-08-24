@@ -288,7 +288,8 @@ function updateDialogueContent() {
     if (!dialogueUI || currentDialogueIndex < 0) return;
     const entry = allNPCs[currentDialogueIndex];
     if (!entry) { hideDialogue(); return; }
-    const dialogues = getCabinDialogues(entry.cabinData.npcName);
+    const worldId = window.__activeWorld || 1;
+    const dialogues = getCabinDialogues(entry.cabinData.npcName, worldId);
     const dialogue = dialogues[currentDialogue];
     if (!dialogue) {
         hideDialogue();
